@@ -1,0 +1,6 @@
+# Python 3.12, CARLA 0.9.16
+# Install the matching CARLA Python API separately (from your CARLA build):
+#   pip install <carla_root>/PythonAPI/carla/dist/carla-0.9.16-*.whl
+torch>=2.2
+numpy>=1.26
+pyyaml>=6.0

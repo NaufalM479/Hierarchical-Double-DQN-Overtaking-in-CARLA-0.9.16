@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# training outputs
+checkpoints*/
+best_low_level_checkpoints/
+*.pt
+*.pth
+runs/
+*.csv
+src/speed_check.png
+
+# local dev tools (kept locally, not published)
+src/mock_test.py
+src/test_lateral_semantics.py
+src/test_occupancy_viz.py
+src/test_perception_viz.py
+src/speed_check.py
+src/spawn_display.py
+
+# misc
+files.zip
+.DS_Store
+.vscode/
+.idea/

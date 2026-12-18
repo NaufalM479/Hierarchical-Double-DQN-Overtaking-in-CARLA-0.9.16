@@ -1,0 +1,53 @@
+# =====================================================================
+#  Dense reward and terminals (src/reward.py). The episode-shaping terms
+#  (progress, time cost, lateral shaping, lane-change cost, overtake and
+#  route bonuses) live in env.yaml because the env computes them.
+# =====================================================================
+
+target_speed: 15.0                   # v* [m/s]
+
+weights:
+  w_v: 1.5                           # speed tracking
+  w_y: 3.0                           # lateral tracking
+  w_psi: 1.0                         # heading alignment
+  w_theta: 0.1                       # steering effort
+  w_prox: 3.0                        # proximity (phase 2, ramped by beta)
+
+speed:
+  form: linear_tent                  # linear_tent | gaussian | linear_capped
+  floor: -1.0                        # r_v = max(1 - |v - v*| / v*, floor)
+  k_v: 0.05                          # only used by 'gaussian'
+
+lateral:
+  k_y: 1.5                           # r_y = exp(-k_y e_y^2) * gate
+  speed_scale: true
+  speed_scale_mode: gate             # gate | interp
+  speed_scale_ref: 15.0              # gate = min(1, v / ref), ref = v*
+
+heading:
+  k: 1.0                             # r_psi = -k |e_psi|
+
+steering:
+  use_sin: true                      # r_theta = -|sin theta|
+
+proximity:
+  mode: ttc                          # ttc | gap
+  ttc_threshold: 4.0                 # [s]  r_p = -(1 - TTC / 4) for TTC < 4 s
+  gap_threshold: 10.0                # [m]  only used by 'gap'
+  distance: bumper                   # bumper | centre
+
+progress:                            # alternative in-module progress term (env-side progress is used)
+  enabled: false
+  k_prog: 0.0
+
+time_penalty:                        # c_tp, constant per-step penalty inside the dense bracket
+  enabled: true
+  c: 0.025
+
+terminal:                            # end the episode, replace the dense bracket
+  collision: -100.0
+  offroad: -100.0
+  success: 50.0                      # kept for compatibility; the env never raises a success terminal
+
+curriculum:
+  blend_episodes: 100                # beta = min(1, phase-2 episode / 100); 0 in phase 1

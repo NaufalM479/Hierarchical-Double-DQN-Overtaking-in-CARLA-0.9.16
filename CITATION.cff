@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If this code helps you, a cite would be appreciated."
+title: "Hierarchical Double DQN Overtaking in CARLA 0.9.16: A Working Prototype"
+authors:
+  - given-names: "Muhammad Naufal Musyaffa"          
+    alias: "NaufalM479"
+    affiliation: "Universitas Gadjah Mada"
+type: software
+license: MIT
+date-released: "2026-12-19"  
+repository-code: "https://github.com/NaufalM479/REPO_NAME"
+keywords:
+  - hierarchical reinforcement learning
+  - double DQN
+  - CARLA
+  - autonomous driving
+  - overtaking

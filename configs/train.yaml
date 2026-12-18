@@ -1,0 +1,81 @@
+# =====================================================================
+#  Training configuration (src/train.py, src/agent.py)
+#  Values marked "CHECK" are not documented in the prototype notes.
+# =====================================================================
+
+seed: 0                              # CHECK
+device: cuda
+
+rl:                                  # shared by both levels unless overridden
+  gamma: 0.995
+  lr: 0.0005                         # Adam
+  batch_size: 64
+  grad_clip: 10.0
+  target_tau: 0.005                  # soft target update
+  replay_size: 100000                # low level: 100k steps
+  min_replay: 1000                   # low level warm-up: 1k steps
+  high_replay_size: 50000            # high level: 50k decisions
+  high_min_replay: 256               # high level warm-up: 256 decisions
+
+exploration:                         # linear epsilon-greedy
+  eps_start: 0.5
+  eps_end: 0.05                      # CHECK
+  eps_decay_steps: 50000             # CHECK: low level, in env steps
+  high_eps_decay_steps: 5000         # CHECK: high level, in decisions
+  high_hold_max: 1                   # 1 = plain epsilon-greedy; >1 = temporally-extended (ez-greedy)
+
+network:
+  # high level (two-stream)
+  cnn_channels: [16, 32, 64]         # 3 x [conv 3x3, stride 2, padding 1, ReLU]: 64 -> 8
+  cnn_kernel: 3
+  fusion_dim: 128                    # each stream -> FC 128 + LayerNorm + ReLU; 0 = raw concat
+  mlp_hidden: [256, 256]             # trunk after the 256-wide concat
+  scalar_layernorm: true             # only used when fusion_dim = 0
+  cnn_layernorm: true                # only used when fusion_dim = 0
+  # low level (scalar-only)
+  low_level_inputs: scalars          # scalars | two_stream
+  low_mlp_hidden: [256, 256]
+
+curriculum:
+  phase1_episodes: 300
+  phase2_episodes: 1500
+  # phase 1: scripted lane changes ("weave") for the low level
+  phase1_lane_changes: true
+  phase1_lc_first_m: [10.0, 30.0]    # first switch after 10-30 m
+  phase1_lc_dwell_m: [40.0, 70.0]    # then hold each lane 40-70 m
+  phase1_lc_at_reset_prob: 0.3       # 30% of episodes switch at s = 0
+  phase1_reset_offset_prob: 0.5      # 50% of episodes start off the lane centre
+  phase1_reset_offset_m: [-1.0, 3.0] # CHECK: [m] lateral start offset, + = toward the adjacent lane
+  # phase 2
+  low_level_finetune_lr: 0.0         # 0 = freeze the low level (default); > 0 = fine-tune at this lr
+  reset_noise_at_phase2: true        # re-warm epsilon for the fresh high level
+
+traffic:
+  phase1_vehicles: 0
+  phase2_vehicles: 2
+  slow_vehicle_speed: 4.0            # used when randomize is false
+  randomize: true
+  slow_speed_range: [3.0, 5.0]       # [m/s] trap speed, drawn per episode
+  gap_jitter_m: 6.0                  # each trap car shifted by up to +/- 6 m along the road
+
+eval:                                # greedy eval for best-checkpoint selection
+  eval_every: 25                     # episodes
+  eval_episodes: 5                   # CHECK: phase 1
+  phase2_episodes: 10                # 10 fixed scenarios
+  early_stop: false
+  patience: 6
+  lateral_scale_m: 0.5               # lateral = exp(-mean|e_y| / 0.5)
+  # phase 1 score weights
+  w_complete: 0.5                    # CHECK
+  w_lateral: 0.3                     # CHECK
+  w_speed: 0.2                       # CHECK
+  # phase 2 score weights
+  phase2:
+    w_complete: 0.3
+    w_overtake: 0.4
+    w_lateral: 0.15
+    w_speed: 0.15
+
+checkpoint:
+  dir: ./checkpoints
+  save_every: 100                    # CHECK: periodic snapshots (episodes); 0 = off
