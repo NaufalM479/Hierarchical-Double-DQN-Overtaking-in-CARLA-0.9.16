@@ -110,12 +110,7 @@ Here $w$ is the lane width, and $o_{from}$, $o_{to}$ are the start and target la
 
 Total reward for low-level step $t$:
 
-$$
-r_t = \lambda\Big[w_v r_v + w_y r_y + w_\psi r_\psi + w_\theta r_\theta + \beta\, w_p r_p - c_{tp}\Big]
-+ k_p\,\Delta s - \lambda c_t
-+ \big(\gamma_s \Phi_{t+1} - \Phi_t\big)
-- c_{lc}\mathbb{1}_{lc} + R_{ov}\mathbb{1}_{ov} + R_{rt}\mathbb{1}_{rt}
-$$
+$$r_t = \lambda\Big[w_v r_v + w_y r_y + w_\psi r_\psi + w_\theta r_\theta + \beta\, w_p r_p - c_{tp}\Big] + k_p\,\Delta s - \lambda c_t + \big(\gamma_s \Phi_{t+1} - \Phi_t\big) - c_{lc}\mathbb{1}_{lc} + R_{ov}\mathbb{1}_{ov} + R_{rt}\mathbb{1}_{rt}$$
 
 On a collision or off-road termination, the bracketed term is replaced by the terminal penalty.
 
