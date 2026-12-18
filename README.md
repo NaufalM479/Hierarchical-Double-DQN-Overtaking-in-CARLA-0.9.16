@@ -84,7 +84,7 @@ The low level sees **reference-relative errors only**, like a classical tracking
 
 **Low-level actions** (all 15 combinations):
 
-$$\theta \in \{-0.1257,\ -0.0628,\ 0,\ 0.0628,\ 0.1257\}\ \text{rad}\ \ (\pm\pi/25,\ \pm\pi/50), \qquad a \in \{-1,\ 0,\ +1\}\ \text{m/s}^2$$
+$$\theta \in \lbrace -0.1257,\ -0.0628,\ 0,\ 0.0628,\ 0.1257\rbrace \ \text{rad}\ \ (\pm\pi/25,\ \pm\pi/50), \qquad a \in \lbrace -1,\ 0,\ +1\rbrace \ \text{m/s}^2$$
 
 Steering is normalised by `max_steer_rad`. The acceleration command maps linearly to throttle or brake through `throttle_gain` / `brake_gain`.
 
@@ -96,11 +96,11 @@ Steering is normalised by `max_steer_rad`. The acceleration command maps linearl
 
 A lane change commanded at arc length $s_0$ blends the reference over a window $L_{lc}$ = 30 m:
 
-$$f = \mathrm{clip}\!\left(\frac{s - s_0}{L_{lc}},\ 0,\ 1\right)$$
+$$f = \mathrm{clip}\negthinspace \left(\frac{s - s_0}{L_{lc}},\ 0,\ 1\right)$$
 
-$$d_{ref}(s) = w\left[o_{from} + (o_{to} - o_{from})\,\tfrac{1}{2}\big(1 - \cos \pi f\big)\right]$$
+$$d_{ref}(s) = w\left[o_{from} + (o_{to} - o_{from})\thinspace \tfrac{1}{2}\big(1 - \cos \pi f\big)\right]$$
 
-$$\psi_{ref}(s) = \arctan\!\left[(o_{to} - o_{from})\,\frac{w\pi}{2L_{lc}}\,\sin \pi f\right]$$
+$$\psi_{ref}(s) = \arctan\negthinspace \left[(o_{to} - o_{from})\thinspace \frac{w\pi}{2L_{lc}}\thinspace \sin \pi f\right]$$
 
 Here $w$ is the lane width, and $o_{from}$, $o_{to}$ are the start and target lane offsets. The cosine profile starts and ends with zero reference heading, so the reference has no kink. A new command in the middle of a blend starts from the reference's current position, so it does not jump.
 
@@ -110,7 +110,7 @@ Here $w$ is the lane width, and $o_{from}$, $o_{to}$ are the start and target la
 
 Total reward for low-level step $t$:
 
-$$r_t = \lambda\Big[w_v r_v + w_y r_y + w_\psi r_\psi + w_\theta r_\theta + \beta\, w_p r_p - c_{tp}\Big] + k_p\,\Delta s - \lambda c_t + \big(\gamma_s \Phi_{t+1} - \Phi_t\big) - c_{lc}\mathbb{1}_{lc} + R_{ov}\mathbb{1}_{ov} + R_{rt}\mathbb{1}_{rt}$$
+$$r_t = \lambda\Big[w_v r_v + w_y r_y + w_\psi r_\psi + w_\theta r_\theta + \beta\thinspace  w_p r_p - c_{tp}\Big] + k_p\thinspace \Delta s - \lambda c_t + \big(\gamma_s \Phi_{t+1} - \Phi_t\big) - c_{lc}\mathbb{1}_{lc} + R_{ov}\mathbb{1}_{ov} + R_{rt}\mathbb{1}_{rt}$$
 
 On a collision or off-road termination, the bracketed term is replaced by the terminal penalty.
 
@@ -118,8 +118,8 @@ On a collision or off-road termination, the bracketed term is replaced by the te
 
 | Term | Definition | Parameters |
 |---|---|---|
-| Speed tracking | $r_v = \max\!\left(1 - \frac{\lvert v - v^\ast\rvert}{v^\ast},\ -1\right)$ | $v^\ast = 15$ m/s, $w_v = 1.5$ |
-| Lateral tracking | $r_y = e^{-k_y e_y^2}\cdot\min\!\left(1, \frac{v}{v^\ast}\right)$ | $k_y = 1.5$, $w_y = 3.0$ |
+| Speed tracking | $r_v = \max\negthinspace \left(1 - \frac{\lvert v - v^\ast\rvert}{v^\ast},\ -1\right)$ | $v^\ast = 15$ m/s, $w_v = 1.5$ |
+| Lateral tracking | $r_y = e^{-k_y e_y^2}\cdot\min\negthinspace \left(1, \frac{v}{v^\ast}\right)$ | $k_y = 1.5$, $w_y = 3.0$ |
 | Heading alignment | $r_\psi = -k_\psi \lvert e_\psi \rvert$ | $k_\psi = 1.0$, $w_\psi = 1.0$ |
 | Steering effort | $r_\theta = -\lvert\sin\theta\rvert$ | $w_\theta = 0.1$ |
 | Proximity (phase 2) | $r_p = -\left(1 - \frac{TTC}{4}\right)$ if $TTC < 4$ s, else $0$ | $w_p = 3.0$ |
@@ -135,7 +135,7 @@ TTC is measured bumper to bumper, to the vehicle ahead in the same lane. The $\m
 
 | Term | Meaning | Value |
 |---|---|---|
-| $k_p\,\Delta s$ | progress, per metre advanced along the route | $k_p = 1.0$ |
+| $k_p\thinspace \Delta s$ | progress, per metre advanced along the route | $k_p = 1.0$ |
 | $\lambda c_t$ | time cost per step | $c_t = 1.0$ |
 | $\gamma_s\Phi_{t+1} - \Phi_t$ | potential-based lateral shaping, $\Phi = -c\lvert e_y\rvert$ | $c = 2.0$, $\gamma_s = 0.995$ |
 
@@ -182,7 +182,7 @@ Timeouts are stored as non-terminal transitions (Pardo et al., 2018).
 
 **Checkpoint selection.** Every 25 episodes the policy is run greedily and the best-scoring weights are kept. In phase 2 the evaluation uses 10 fixed scenarios (trap speeds spread over 3–5 m/s, seeded gaps) and the score is:
 
-$$\text{score} = \text{safe}\cdot\Big(0.3\,\text{complete} + 0.4\,\text{overtake} + 0.15\,e^{-\overline{\lvert e_y\rvert}/0.5} + 0.15\,\text{speed}\Big)$$
+$$\text{score} = \text{safe}\cdot\Big(0.3\thinspace \text{complete} + 0.4\thinspace \text{overtake} + 0.15\thinspace e^{-\overline{\lvert e_y\rvert}/0.5} + 0.15\thinspace \text{speed}\Big)$$
 
 `safe` is the fraction of episodes without a collision or off-road, and `speed` = mean of $\exp(-((\bar v - v^\ast)/v^\ast)^2)$. Because `safe` multiplies the whole score, a policy that crashes in evaluation is never selected. Phase 1 uses the same form without the overtake term.
 
