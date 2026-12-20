@@ -341,7 +341,7 @@ If this code helps you, a cite would be appreciated ❤️:
   title        = {Hierarchical Double {DQN} Overtaking in {CARLA} 0.9.16: A Working Prototype},
   year         = {2026},
   publisher    = {GitHub},
-  url          = {https://github.com/NaufalM479/REPO_NAME},
+  url          = {https://github.com/NaufalM479/Hierarchical-Double-DQN-Overtaking-in-CARLA-0.9.16},
   note         = {Prototype developed during undergraduate thesis work, Universitas Gadjah Mada}
 }
 ```

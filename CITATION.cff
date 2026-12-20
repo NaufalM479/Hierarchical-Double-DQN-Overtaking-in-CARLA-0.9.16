@@ -8,7 +8,7 @@ authors:
 type: software
 license: MIT
 date-released: "2026-12-19"  
-repository-code: "https://github.com/NaufalM479/REPO_NAME"
+repository-code: "https://github.com/NaufalM479/Hierarchical-Double-DQN-Overtaking-in-CARLA-0.9.16"
 keywords:
   - hierarchical reinforcement learning
   - double DQN
